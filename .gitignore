@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 연락처가 들어 있는 데이터 (기본 위치는 %LOCALAPPDATA%\DeadmanSwitch 라 보통 여기 생기지 않음)
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

@@ -93,7 +93,7 @@ class App:
         self.root = tk.Tk()
         self.root.title("데드맨 스위치")
         self.root.geometry("820x620")
-        self.root.minsize(700, 520)
+        self.root.minsize(800, 620)
         # "*Font" 를 전역으로 걸면 ttk 스타일 글꼴(제목 등)을 덮어쓰므로 tk 위젯에만 건다.
         for cls in ("Text", "Entry", "Listbox", "Button", "Label", "Checkbutton", "Radiobutton"):
             self.root.option_add(f"*{cls}.Font", FONT)
@@ -360,10 +360,12 @@ class SettingsTab(ttk.Frame):
         def row(label: str, widget: tk.Widget, hint: str = "") -> None:
             nonlocal r
             ttk.Label(self, text=label).grid(row=r, column=0, sticky="w", pady=4, padx=(0, 12))
-            widget.grid(row=r, column=1, sticky="we", pady=4)
-            if hint:
-                ttk.Label(self, text=hint, style="Muted.TLabel").grid(row=r, column=2, sticky="w", padx=8)
+            widget.grid(row=r, column=1, sticky="we", pady=(4, 0 if hint else 4))
             r += 1
+            if hint:
+                # 옆 칸에 두면 긴 설명이 입력칸을 밀어내 선택지가 잘리므로 아래에 둔다.
+                ttk.Label(self, text=hint, style="Muted.TLabel").grid(row=r, column=1, sticky="w")
+                r += 1
 
         self.columnconfigure(1, weight=1)
         row("본인 이름", ttk.Entry(self, textvariable=self.vars["owner_name"]), "부고 문자에 들어갑니다")
@@ -372,7 +374,7 @@ class SettingsTab(ttk.Frame):
         row("응답 대기 (시간)", ttk.Entry(self, textvariable=self.vars["response_window_hours"], width=8),
             "확인 창에 이 시간 동안 응답이 없으면 발동 (노트북이 켜져 있던 시간만 셈)")
 
-        ttk.Separator(self).grid(row=r, column=0, columnspan=3, sticky="we", pady=12)
+        ttk.Separator(self).grid(row=r, column=0, columnspan=2, sticky="we", pady=8)
         r += 1
         prov = ttk.Frame(self)
         ttk.Radiobutton(prov, text="테스트 모드 (보내지 않음)", value="console",
@@ -389,16 +391,16 @@ class SettingsTab(ttk.Frame):
         ttk.Button(test, text="테스트 문자 보내기", command=self.test_sms).pack(side="left", padx=8)
         row("테스트 받을 번호", test, "저장한 설정으로 1통 보냅니다")
 
-        ttk.Separator(self).grid(row=r, column=0, columnspan=3, sticky="we", pady=12)
+        ttk.Separator(self).grid(row=r, column=0, columnspan=2, sticky="we", pady=8)
         r += 1
         cb = ttk.Checkbutton(self, text="Windows 시작 시 자동 실행", variable=self.autostart,
                              command=self.toggle_autostart)
         if not system.autostart_supported():
             cb.state(["disabled"])
-        cb.grid(row=r, column=0, columnspan=3, sticky="w")
+        cb.grid(row=r, column=0, columnspan=2, sticky="w")
         r += 1
-        ttk.Label(self, text=f"데이터 위치: {db.data_dir()}", style="Muted.TLabel").grid(
-            row=r, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        ttk.Label(self, text=f"데이터 위치: {db.data_dir()}", style="Muted.TLabel", wraplength=640).grid(
+            row=r, column=0, columnspan=2, sticky="w", pady=(6, 0))
         r += 1
         ttk.Button(self, text="저장", style="Big.TButton", command=self.save).grid(
             row=r, column=0, sticky="w", pady=(16, 0))
